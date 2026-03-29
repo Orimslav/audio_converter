@@ -1,0 +1,19 @@
+# C# build artifacts
+AlarmMonitor/bin/
+AlarmMonitor/obj/
+AlarmMonitor/*.user
+
+# Python virtual environment and build artifacts
+alarm_monitor/venv/
+alarm_monitor/build/
+alarm_monitor/dist/
+alarm_monitor/__pycache__/
+alarm_monitor/*.pyc
+alarm_monitor/*.spec
+
+# Claude Code local settings
+.claude/
+
+# General
+.DS_Store
+Thumbs.db

@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audio Signal → Modbus TCP Converter | ESP32-S3-ETH</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&display=swap');
+
+:root {
+  --bg: #0a0e14;
+  --panel: #111720;
+  --border: #1e2d40;
+  --accent: #00c8ff;
+  --green: #39ff14;
+  --yellow: #ffd700;
+  --red: #ff2244;
+  --orange: #D85A30;
+  --eth: #F5C518;
+  --modbus: #1D9E75;
+  --text: #c8d8e8;
+  --dim: #556677;
+  --mono: 'Share Tech Mono', monospace;
+  --sans: 'Exo 2', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+}
+
+/* HEADER */
+header {
+  padding: 24px 40px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(180deg, #0d1520 0%, transparent 100%);
+}
+
+.badge {
+  background: var(--accent);
+  color: #000;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: bold;
+  padding: 3px 10px;
+  letter-spacing: 2px;
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  white-space: nowrap;
+}
+
+header h1 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #fff;
+}
+
+header h1 span { color: var(--accent); }
+
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  margin-left: auto;
+  animation: pulse-dot 1.8s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+/* MAIN */
+.main {
+  padding: 28px 40px 40px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: var(--dim);
+  margin-bottom: 24px;
+  font-family: var(--mono);
+  letter-spacing: 1px;
+}
+
+/* DIAGRAM WRAPPER */
+.diagram-wrap {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 20px 20px;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+/* CONTROLS */
+.controls {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.ctrl-card {
+  background: #0d1520;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 18px;
+}
+
+.ctrl-card label {
+  font-size: 11px;
+  color: var(--dim);
+  font-family: var(--mono);
+  letter-spacing: 1px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  flex: 1;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+input[type=range]::-webkit-slider-thumb:hover {
+  background: #fff;
+}
+
+.amp-val {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: #fff;
+  min-width: 38px;
+  text-align: right;
+}
+
+.amp-bar-wrap {
+  height: 5px;
+  background: var(--border);
+  border-radius: 3px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.amp-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 3px;
+  background: var(--green);
+  transition: width 0.15s, background 0.15s;
+}
+
+.thresholds {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.thresholds span {
+  font-size: 10px;
+  color: var(--dim);
+  font-family: var(--mono);
+}
+
+/* Coil card */
+.coil-card {
+  min-width: 140px;
+}
+
+.coil-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.coil-led {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  transition: background 0.3s, box-shadow 0.3s;
+  flex-shrink: 0;
+}
+
+.coil-led.alarm {
+  background: var(--red);
+  box-shadow: 0 0 8px var(--red);
+}
+
+.coil-state {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: #fff;
+  transition: color 0.3s;
+}
+
+.coil-sub {
+  font-size: 10px;
+  color: var(--dim);
+  font-family: var(--mono);
+  margin-top: 8px;
+}
+
+/* Alarm preview card */
+.alarm-card {
+  min-width: 130px;
+}
+
+.alarm-window {
+  background: #0a0a0a;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 8px 10px;
+  text-align: center;
+  margin-top: 4px;
+  transition: border-color 0.3s;
+}
+
+.alarm-window.active {
+  border-color: var(--red);
+}
+
+.alarm-title-bar {
+  font-size: 9px;
+  color: #555;
+  font-family: var(--mono);
+  text-align: left;
+  margin-bottom: 6px;
+  letter-spacing: 1px;
+}
+
+.alarm-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #333;
+  font-family: var(--mono);
+  transition: color 0.3s;
+}
+
+.alarm-text.active {
+  color: var(--red);
+  animation: blink-alarm 0.6s ease-in-out infinite;
+}
+
+.alarm-mute {
+  font-size: 10px;
+  color: #444;
+  margin-top: 5px;
+  font-family: var(--mono);
+}
+
+/* LEGEND */
+.legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--dim);
+  font-family: var(--mono);
+}
+
+.legend-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+
+/* SPEC TABLE */
+.specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.spec-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 18px;
+}
+
+.spec-card h3 {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.spec-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid #0d1520;
+  font-size: 12px;
+}
+
+.spec-row:last-child { border-bottom: none; }
+
+.spec-key { color: var(--dim); }
+.spec-val { font-family: var(--mono); color: #fff; }
+
+/* FOOTER */
+footer {
+  text-align: center;
+  padding: 20px;
+  font-size: 11px;
+  color: var(--dim);
+  font-family: var(--mono);
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+}
+
+footer a { color: var(--accent); text-decoration: none; }
+
+/* ANIMATIONS */
+@keyframes flow-audio { 0% { stroke-dashoffset: 40; } 100% { stroke-dashoffset: 0; } }
+@keyframes flow-eth   { 0% { stroke-dashoffset: 60; } 100% { stroke-dashoffset: 0; } }
+@keyframes flow-modbus{ 0% { stroke-dashoffset: 50; } 100% { stroke-dashoffset: 0; } }
+@keyframes blink-alarm{ 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
+@keyframes led-pulse  { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+@keyframes siren-pulse{ 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+@keyframes pulse-dot  { 0%,100% { opacity: 1; box-shadow: 0 0 8px var(--green); } 50% { opacity: 0.4; box-shadow: 0 0 2px var(--green); } }
+
+.wa  { stroke-dasharray: 5 3; animation: flow-audio  0.8s linear infinite; }
+.we  { stroke-dasharray: 8 4; animation: flow-eth    1.1s linear infinite; }
+.wm  { stroke-dasharray: 7 4; animation: flow-modbus 1.3s linear infinite; }
+.led { animation: led-pulse   1.4s ease-in-out infinite; }
+.sir { animation: siren-pulse 0.9s ease-in-out infinite; }
+
+/* SVG node hover */
+.nd { cursor: pointer; }
+.nd:hover { opacity: 0.85; }
+
+@media (max-width: 700px) {
+  header { padding: 16px 20px; }
+  header h1 { font-size: 15px; }
+  .main { padding: 16px 16px 32px; }
+  .controls { grid-template-columns: 1fr; }
+  .specs { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">IoT PROJECT</div>
+  <h1>Machine Audio Out <span>→ Modbus TCP</span></h1>
+  <div class="status-dot"></div>
+</header>
+
+<div class="main">
+  <p class="subtitle">ESP32-S3-ETH &nbsp;|&nbsp; Arduino firmware &nbsp;|&nbsp; Python AlarmMonitor &nbsp;|&nbsp; coil 3 @ 10.10.10.10:502</p>
+
+  <div class="diagram-wrap">
+
+    <svg width="100%" viewBox="0 0 680 430" style="display:block">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <clipPath id="logo-clip"><rect x="14" y="350" width="72" height="72" rx="14"/></clipPath>
+      </defs>
+
+      <!-- LOGO bottom left, rounded corners -->
+      <image href="data:image/png;base64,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"
+        x="14" y="350" width="72" height="72" opacity="0.85" clip-path="url(#logo-clip)"/>
+
+      <!-- MACHINE BUZZER -->
+      <g class="nd" onclick="alert('Machine buzzer / alarm output\nSignal tapped via 3.5mm audio jack')">
+        <rect x="14" y="40" width="90" height="110" rx="6" fill="#2C2C2A" stroke="#5F5E5A" stroke-width="1"/>
+        <rect x="20" y="46" width="78" height="20" rx="3" fill="#444441"/>
+        <text x="59" y="56" text-anchor="middle" dominant-baseline="central" fill="#D3D1C7" font-family="'Share Tech Mono',monospace" font-size="10">MACHINE</text>
+        <circle cx="40" cy="88" r="14" fill="none" stroke="#5F5E5A" stroke-width="1"/>
+        <circle cx="40" cy="88" r="9"  fill="none" stroke="#5F5E5A" stroke-width="1"/>
+        <circle cx="40" cy="88" r="4"  fill="#5F5E5A"/>
+        <line x1="26" y1="88" x2="28" y2="88" stroke="#5F5E5A" stroke-width="1"/>
+        <line x1="52" y1="88" x2="54" y2="88" stroke="#5F5E5A" stroke-width="1"/>
+        <line x1="40" y1="74" x2="40" y2="76" stroke="#5F5E5A" stroke-width="1"/>
+        <line x1="40" y1="100" x2="40" y2="102" stroke="#5F5E5A" stroke-width="1"/>
+        <circle cx="75" cy="78" r="8" fill="#444" stroke="#5F5E5A" stroke-width="1"/>
+        <circle class="sir" cx="75" cy="78" r="5" fill="#E24B4A"/>
+        <rect x="72" y="95" width="22" height="10" rx="3" fill="#333a42" stroke="#5F5E5A" stroke-width="0.5"/>
+        <circle cx="78" cy="100" r="3" fill="#888"/>
+        <circle cx="88" cy="100" r="3" fill="#888"/>
+        <text x="59" y="122" text-anchor="middle" dominant-baseline="central" fill="#B4B2A9" font-family="'Share Tech Mono',monospace" font-size="10">audio out</text>
+        <text x="59" y="138" text-anchor="middle" dominant-baseline="central" fill="#556677" font-family="'Share Tech Mono',monospace" font-size="9">buzzer</text>
+      </g>
+
+      <!-- AUDIO JACK -->
+      <g class="nd" onclick="alert('3.5mm audio jack\nConnects buzzer audio output to the analog circuit\nTip = signal, Sleeve = GND')">
+        <rect x="128" y="84" width="36" height="32" rx="4" fill="#1e2830" stroke="#5F5E5A" stroke-width="0.8"/>
+        <ellipse cx="146" cy="100" rx="10" ry="13" fill="none" stroke="#888" stroke-width="1"/>
+        <ellipse cx="146" cy="100" rx="5"  ry="7"  fill="none" stroke="#aaa" stroke-width="0.8"/>
+        <circle cx="146" cy="100" r="2" fill="#ccc"/>
+        <line x1="136" y1="93"  x2="156" y2="93"  stroke="#555" stroke-width="0.5"/>
+        <line x1="136" y1="107" x2="156" y2="107" stroke="#555" stroke-width="0.5"/>
+        <text x="146" y="127" text-anchor="middle" dominant-baseline="central" fill="#B4B2A9" font-family="'Share Tech Mono',monospace" font-size="10">jack 3.5mm</text>
+      </g>
+
+      <!-- PERFBOARD -->
+      <rect x="188" y="36" width="148" height="120" rx="5" fill="#8B4513" stroke="#6B3410" stroke-width="1.5"/>
+      <g opacity="0.22" stroke="#000" stroke-width="0.3">
+        <line x1="195" y1="46" x2="195" y2="150"/><line x1="203" y1="46" x2="203" y2="150"/>
+        <line x1="211" y1="46" x2="211" y2="150"/><line x1="219" y1="46" x2="219" y2="150"/>
+        <line x1="227" y1="46" x2="227" y2="150"/><line x1="235" y1="46" x2="235" y2="150"/>
+        <line x1="243" y1="46" x2="243" y2="150"/><line x1="251" y1="46" x2="251" y2="150"/>
+        <line x1="259" y1="46" x2="259" y2="150"/><line x1="267" y1="46" x2="267" y2="150"/>
+        <line x1="275" y1="46" x2="275" y2="150"/><line x1="283" y1="46" x2="283" y2="150"/>
+        <line x1="291" y1="46" x2="291" y2="150"/><line x1="299" y1="46" x2="299" y2="150"/>
+        <line x1="307" y1="46" x2="307" y2="150"/><line x1="315" y1="46" x2="315" y2="150"/>
+        <line x1="188" y1="52" x2="336" y2="52"/><line x1="188" y1="60" x2="336" y2="60"/>
+        <line x1="188" y1="68" x2="336" y2="68"/><line x1="188" y1="76" x2="336" y2="76"/>
+        <line x1="188" y1="84" x2="336" y2="84"/><line x1="188" y1="92" x2="336" y2="92"/>
+        <line x1="188" y1="100" x2="336" y2="100"/><line x1="188" y1="108" x2="336" y2="108"/>
+        <line x1="188" y1="116" x2="336" y2="116"/><line x1="188" y1="124" x2="336" y2="124"/>
+        <line x1="188" y1="132" x2="336" y2="132"/><line x1="188" y1="140" x2="336" y2="140"/>
+        <line x1="188" y1="148" x2="336" y2="148"/>
+      </g>
+
+      <!-- Resistor 1 (10k) -->
+      <g class="nd" onclick="alert('Voltage divider – Resistor 1\n10kΩ (brown-black-orange-gold)\nDivides buzzer voltage to safe ADC level\n~0–1.65V output for 0–3.3V input range')">
+        <rect x="208" y="52" width="34" height="14" rx="6" fill="#D4A84B" stroke="#8B6914" stroke-width="1"/>
+        <line x1="196" y1="59" x2="208" y2="59" stroke="#aaa" stroke-width="1.5"/>
+        <line x1="242" y1="59" x2="252" y2="59" stroke="#aaa" stroke-width="1.5"/>
+        <line x1="216" y1="52" x2="216" y2="66" stroke="#8B4513" stroke-width="1.5"/>
+        <line x1="221" y1="52" x2="221" y2="66" stroke="#000"     stroke-width="1.5"/>
+        <line x1="226" y1="52" x2="226" y2="66" stroke="#8B4513" stroke-width="1.5"/>
+        <line x1="234" y1="52" x2="234" y2="66" stroke="#FFD700" stroke-width="1.5"/>
+        <text x="225" y="45" text-anchor="middle" fill="#FAC775" font-family="'Share Tech Mono',monospace" font-size="9">10k</text>
+      </g>
+
+      <!-- Resistor 2 (10k) -->
+      <g class="nd" onclick="alert('Voltage divider – Resistor 2\n10kΩ (brown-black-orange-gold)\nGround leg of divider\nWith R1 creates 1:1 divider')">
+        <rect x="208" y="76" width="34" height="14" rx="6" fill="#D4A84B" stroke="#8B6914" stroke-width="1"/>
+        <line x1="196" y1="83" x2="208" y2="83" stroke="#aaa" stroke-width="1.5"/>
+        <line x1="242" y1="83" x2="252" y2="83" stroke="#aaa" stroke-width="1.5"/>
+        <line x1="216" y1="76" x2="216" y2="90" stroke="#8B4513" stroke-width="1.5"/>
+        <line x1="221" y1="76" x2="221" y2="90" stroke="#000"     stroke-width="1.5"/>
+        <line x1="226" y1="76" x2="226" y2="90" stroke="#8B4513" stroke-width="1.5"/>
+        <line x1="234" y1="76" x2="234" y2="90" stroke="#FFD700" stroke-width="1.5"/>
+        <text x="225" y="69" text-anchor="middle" fill="#FAC775" font-family="'Share Tech Mono',monospace" font-size="9">10k</text>
+      </g>
+
+      <!-- Capacitor 100nF -->
+      <g class="nd" onclick="alert('Filter capacitor – 100nF\nLow-pass filter for audio signal\nRemoves high-frequency noise\nSmooths ADC readings')">
+        <rect x="276" y="50" width="28" height="38" rx="4" fill="#DAA520" stroke="#B8860B" stroke-width="1.2"/>
+        <rect x="278" y="52" width="24" height="34" rx="3" fill="#F5C518" opacity="0.6"/>
+        <text x="290" y="64" text-anchor="middle" dominant-baseline="central" fill="#412402" font-family="'Share Tech Mono',monospace" font-size="8" font-weight="bold">0.1K</text>
+        <text x="290" y="78" text-anchor="middle" dominant-baseline="central" fill="#412402" font-family="'Share Tech Mono',monospace" font-size="7">100nF</text>
+        <line x1="284" y1="88" x2="284" y2="98" stroke="#aaa" stroke-width="1.5"/>
+        <line x1="296" y1="88" x2="296" y2="98" stroke="#aaa" stroke-width="1.5"/>
+      </g>
+
+      <!-- Screw terminal -->
+      <g class="nd" onclick="alert('Green screw terminal block\n2-pin, connects jack wires to perfboard\nRed wire = signal, Black wire = GND')">
+        <rect x="314" y="58" width="16" height="36" rx="2" fill="#1D6B35" stroke="#0F4D22" stroke-width="1"/>
+        <rect x="316" y="62" width="12" height="10" rx="1" fill="#0F4D22"/>
+        <rect x="316" y="80" width="12" height="10" rx="1" fill="#0F4D22"/>
+        <circle cx="322" cy="67" r="3" fill="#555" stroke="#888" stroke-width="0.5"/>
+        <circle cx="322" cy="85" r="3" fill="#555" stroke="#888" stroke-width="0.5"/>
+        <line x1="320" y1="67" x2="324" y2="67" stroke="#888" stroke-width="0.5"/>
+        <line x1="322" y1="65" x2="322" y2="69" stroke="#888" stroke-width="0.5"/>
+        <line x1="320" y1="85" x2="324" y2="85" stroke="#888" stroke-width="0.5"/>
+        <line x1="322" y1="83" x2="322" y2="87" stroke="#888" stroke-width="0.5"/>
+      </g>
+
+      <!-- ESP32-S3-ETH PCB -->
+      <g class="nd" onclick="alert('Waveshare ESP32-S3-ETH\n• W5500 Ethernet (SPI)\n• IO17 ADC – 13-bit (0–8191)\n• ADC_11db attenuation (0–3.3V)\n• Modbus TCP server @ 10.10.10.10:502\n• 300 samples per amplitude measurement\n• AMP_ON=300, AMP_OFF=80\n• DETECTION_TIME=100ms, RESET_TIME=500ms')">
+        <rect x="194" y="102" width="130" height="48" rx="3" fill="#1a2a1a" stroke="#2a4a2a" stroke-width="1"/>
+        <!-- RJ45 -->
+        <rect x="196" y="106" width="22" height="20" rx="1" fill="#8B7355" stroke="#6B5335" stroke-width="0.8"/>
+        <rect x="198" y="108" width="18" height="16" rx="1" fill="#555"/>
+        <line x1="200" y1="124" x2="200" y2="108" stroke="#FFD700" stroke-width="0.6"/>
+        <line x1="203" y1="124" x2="203" y2="108" stroke="#FFD700" stroke-width="0.6"/>
+        <line x1="206" y1="124" x2="206" y2="108" stroke="#FFD700" stroke-width="0.6"/>
+        <line x1="209" y1="124" x2="209" y2="108" stroke="#FFD700" stroke-width="0.6"/>
+        <line x1="212" y1="124" x2="212" y2="108" stroke="#FFD700" stroke-width="0.6"/>
+        <!-- ESP32 chip -->
+        <rect x="232" y="108" width="36" height="28" rx="2" fill="#2a2a2a" stroke="#444" stroke-width="0.8"/>
+        <text x="250" y="117" text-anchor="middle" dominant-baseline="central" fill="#9FE1CB" font-family="'Share Tech Mono',monospace" font-size="7">ESP32</text>
+        <text x="250" y="128" text-anchor="middle" dominant-baseline="central" fill="#9FE1CB" font-family="'Share Tech Mono',monospace" font-size="6">S3-ETH</text>
+        <!-- W5500 -->
+        <rect x="278" y="110" width="24" height="18" rx="1" fill="#333" stroke="#444" stroke-width="0.6"/>
+        <text x="290" y="119" text-anchor="middle" dominant-baseline="central" fill="#888" font-family="'Share Tech Mono',monospace" font-size="6">W5500</text>
+        <!-- LED -->
+        <circle class="led" cx="314" cy="110" r="3" fill="#39ff14"/>
+        <!-- pin headers -->
+        <g stroke="#aaa" stroke-width="0.5">
+          <line x1="196" y1="148" x2="196" y2="152"/><line x1="200" y1="148" x2="200" y2="152"/>
+          <line x1="204" y1="148" x2="204" y2="152"/><line x1="208" y1="148" x2="208" y2="152"/>
+          <line x1="212" y1="148" x2="212" y2="152"/><line x1="216" y1="148" x2="216" y2="152"/>
+          <line x1="316" y1="148" x2="316" y2="152"/><line x1="320" y1="148" x2="320" y2="152"/>
+        </g>
+        <text x="259" y="162" text-anchor="middle" dominant-baseline="central" fill="#5DCAA5" font-family="'Share Tech Mono',monospace" font-size="9">Waveshare ESP32-S3-ETH</text>
+      </g>
+      <text x="262" y="178" text-anchor="middle" dominant-baseline="central" fill="#556677" font-family="'Share Tech Mono',monospace" font-size="9">10.10.10.10 : 502  |  coil 3</text>
+
+      <!-- ETHERNET SWITCH -->
+      <g class="nd" onclick="alert('Ethernet switch / LAN\nNetwork: 10.10.10.x / 24\nModbus TCP port: 502\nAll devices on same subnet')">
+        <rect x="380" y="170" width="100" height="56" rx="5" fill="#23304a" stroke="#378ADD" stroke-width="1"/>
+        <rect x="384" y="174" width="92" height="14" rx="2" fill="#1a2538"/>
+        <text x="430" y="181" text-anchor="middle" dominant-baseline="central" fill="#85B7EB" font-family="'Share Tech Mono',monospace" font-size="9">ETHERNET SWITCH</text>
+        <rect x="390" y="192" width="12" height="8" rx="1" fill="#555" stroke="#378ADD" stroke-width="0.5"/>
+        <rect x="406" y="192" width="12" height="8" rx="1" fill="#555" stroke="#378ADD" stroke-width="0.5"/>
+        <rect x="422" y="192" width="12" height="8" rx="1" fill="#555" stroke="#378ADD" stroke-width="0.5"/>
+        <rect x="438" y="192" width="12" height="8" rx="1" fill="#555" stroke="#378ADD" stroke-width="0.5"/>
+        <rect x="454" y="192" width="12" height="8" rx="1" fill="#555" stroke="#378ADD" stroke-width="0.5"/>
+        <circle cx="393" cy="210" r="2" fill="#39ff14" opacity="0.8"/>
+        <circle cx="409" cy="210" r="2" fill="#39ff14" opacity="0.8"/>
+        <circle cx="425" cy="210" r="2" fill="#39ff14" opacity="0.6"/>
+        <circle cx="441" cy="210" r="2" fill="#FFD700" opacity="0.7"/>
+        <circle cx="457" cy="210" r="2" fill="#39ff14" opacity="0.5"/>
+        <text x="430" y="222" text-anchor="middle" dominant-baseline="central" fill="#556677" font-family="'Share Tech Mono',monospace" font-size="9">10.10.10.x / 24</text>
+      </g>
+
+      <!-- PC / Python app -->
+      <g class="nd" onclick="alert('PC – Python AlarmMonitor\n• pymodbus 3.6+ Modbus TCP client\n• tkinter popup window\n• Polls coil 3 every 150ms\n• AlarmStateMachine: IDLE → ACTIVE → MUTED\n• pygame sound playback (alarm.wav)\n• pystray system tray icon\n• Config: config.json (IP editable in UI)')">
+        <rect x="500" y="40" width="100" height="70" rx="4" fill="#1a1a1a" stroke="#5F5E5A" stroke-width="1"/>
+        <rect x="504" y="44" width="92" height="58" rx="2" fill="#0a1520"/>
+        <!-- screen -->
+        <rect id="pc_screen_bg" x="516" y="52" width="68" height="44" rx="3" fill="#1e2d40" stroke="#378ADD" stroke-width="0.5"/>
+        <text id="pc_ok_txt" x="550" y="72" text-anchor="middle" dominant-baseline="central" fill="#378ADD" font-family="'Share Tech Mono',monospace" font-size="9">monitoring...</text>
+        <text id="pc_alarm_txt" x="550" y="72" text-anchor="middle" dominant-baseline="central" fill="#ff2244" font-family="'Share Tech Mono',monospace" font-size="10" font-weight="bold" style="display:none" class="blink-alarm">!!! Alarm !!!</text>
+        <!-- stand -->
+        <rect x="542" y="110" width="16" height="8" rx="1" fill="#333" stroke="#5F5E5A" stroke-width="0.5"/>
+        <rect x="534" y="118" width="32" height="4" rx="2" fill="#333" stroke="#5F5E5A" stroke-width="0.5"/>
+        <text x="550" y="134" text-anchor="middle" dominant-baseline="central" fill="#B4B2A9" font-family="'Share Tech Mono',monospace" font-size="10">PC / laptop</text>
+        <text x="550" y="148" text-anchor="middle" dominant-baseline="central" fill="#556677" font-family="'Share Tech Mono',monospace" font-size="9">Python + pymodbus</text>
+      </g>
+
+      <!-- PLC -->
+      <g class="nd" onclick="alert('PLC – Modbus TCP client\nAny PLC with Ethernet port\n• Siemens S7-1200/1500 (FB MB_CLIENT)\n• B&R Automation (MpCom Modbus)\n• Reads coil 3 as digital input\n• No additional wiring needed\n• Standard Modbus TCP, port 502')">
+        <!-- DIN rail -->
+        <rect x="490" y="314" width="130" height="8" rx="2" fill="#888" stroke="#666" stroke-width="0.5"/>
+        <!-- PLC body -->
+        <rect x="500" y="286" width="110" height="86" rx="4" fill="#e8e0d0" stroke="#aaa" stroke-width="1"/>
+        <rect x="500" y="286" width="110" height="18" rx="4" fill="#c8b89a" stroke="#aaa" stroke-width="0.5"/>
+        <text x="555" y="295" text-anchor="middle" dominant-baseline="central" fill="#2C2C2A" font-family="'Share Tech Mono',monospace" font-size="9">PLC  Ethernet CPU</text>
+        <!-- display -->
+        <rect x="508" y="308" width="40" height="28" rx="2" fill="#1a2a1a" stroke="#888" stroke-width="0.5"/>
+        <circle cx="520" cy="314" r="3" fill="#39ff14"/>
+        <circle cx="530" cy="314" r="3" fill="#39ff14"/>
+        <circle cx="540" cy="314" r="3" fill="#FFD700"/>
+        <text x="528" y="328" text-anchor="middle" dominant-baseline="central" fill="#5DCAA5" font-family="'Share Tech Mono',monospace" font-size="7">RUN</text>
+        <!-- I/O terminals -->
+        <rect x="556" y="306" width="46" height="52" rx="2" fill="#ddd" stroke="#aaa" stroke-width="0.5"/>
+        <g stroke="#888" stroke-width="0.5">
+          <line x1="556" y1="318" x2="602" y2="318"/>
+          <line x1="556" y1="330" x2="602" y2="330"/>
+          <line x1="556" y1="342" x2="602" y2="342"/>
+          <line x1="556" y1="354" x2="602" y2="354"/>
+        </g>
+        <text x="579" y="312" text-anchor="middle" dominant-baseline="central" fill="#2C2C2A" font-family="'Share Tech Mono',monospace" font-size="7">I/O</text>
+        <circle cx="564" cy="324" r="2" fill="#888"/><circle cx="572" cy="324" r="2" fill="#888"/>
+        <circle cx="564" cy="336" r="2" fill="#888"/><circle cx="572" cy="336" r="2" fill="#888"/>
+        <circle cx="564" cy="348" r="2" fill="#888"/><circle cx="572" cy="348" r="2" fill="#888"/>
+        <!-- RJ45 on PLC -->
+        <rect x="508" y="342" width="20" height="14" rx="1" fill="#8B7355" stroke="#6B5335" stroke-width="0.8"/>
+        <rect x="510" y="344" width="16" height="10" rx="0" fill="#555"/>
+        <text x="555" y="382" text-anchor="middle" dominant-baseline="central" fill="#556677" font-family="'Share Tech Mono',monospace" font-size="9">Siemens / B&amp;R / any</text>
+        <text x="555" y="395" text-anchor="middle" dominant-baseline="central" fill="#556677" font-family="'Share Tech Mono',monospace" font-size="9">Modbus TCP client</text>
+      </g>
+
+      <!-- USB power -->
+      <g class="nd" onclick="alert('USB-C 5V power supply\nPowers the ESP32-S3-ETH module\nNo external 24V PSU needed for the converter')">
+        <rect x="350" y="50" width="36" height="18" rx="4" fill="#1a2a1a" stroke="#2a4a1a" stroke-width="0.8"/>
+        <text x="368" y="59" text-anchor="middle" dominant-baseline="central" fill="#9FE1CB" font-family="'Share Tech Mono',monospace" font-size="9">USB-C 5V</text>
+      </g>
+
+      <!-- WIRES -->
+      <!-- Audio: buzzer → jack -->
+      <line class="wa" x1="96"  y1="100" x2="128" y2="100" stroke="#D85A30" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+      <!-- Jack → terminal (red+black) -->
+      <line x1="164" y1="94"  x2="188" y2="72" stroke="#cc2200" stroke-width="2" fill="none"/>
+      <line x1="164" y1="106" x2="188" y2="83" stroke="#222"    stroke-width="2" fill="none"/>
+
+      <!-- USB → ESP32 -->
+      <line x1="259" y1="36"  x2="259" y2="22"  stroke="#cc0000" stroke-width="1.5" fill="none"/>
+      <line x1="259" y1="22"  x2="368" y2="22"  stroke="#cc0000" stroke-width="1.5" fill="none"/>
+      <line x1="368" y1="22"  x2="368" y2="50"  stroke="#cc0000" stroke-width="1.5" fill="none"/>
+      <!-- ESP32 RJ45 → switch (yellow ethernet) -->
+      <path class="we" d="M207 126 L207 198 L380 198" stroke="#F5C518" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+      <!-- Switch → PC -->
+      <path class="wm" d="M480 190 L550 190 L550 122" stroke="#378ADD" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+      <!-- Switch → PLC -->
+      <path class="wm" d="M480 208 L518 208 L518 286" stroke="#1D9E75" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+
+      <!-- WIRE LABELS -->
+      <rect x="124" y="68"  width="44" height="14" rx="3" fill="#0a0e14" opacity="0.85"/>
+      <text x="146" y="75"  text-anchor="middle" dominant-baseline="central" fill="#c8d8e8" font-family="'Share Tech Mono',monospace" font-size="10">audio sig.</text>
+
+      <rect x="208" y="175" width="72" height="14" rx="3" fill="#0a0e14" opacity="0.85"/>
+      <text x="244" y="182" text-anchor="middle" dominant-baseline="central" fill="#c8d8e8" font-family="'Share Tech Mono',monospace" font-size="10">Ethernet RJ45</text>
+
+      <rect x="483" y="178" width="64" height="14" rx="3" fill="#0a0e14" opacity="0.85"/>
+      <text x="515" y="185" text-anchor="middle" dominant-baseline="central" fill="#c8d8e8" font-family="'Share Tech Mono',monospace" font-size="10">Modbus TCP</text>
+
+      <rect x="483" y="214" width="64" height="14" rx="3" fill="#0a0e14" opacity="0.85"/>
+      <text x="515" y="221" text-anchor="middle" dominant-baseline="central" fill="#c8d8e8" font-family="'Share Tech Mono',monospace" font-size="10">Modbus TCP</text>
+
+      <text x="430" y="250" text-anchor="middle" fill="#445566" font-family="'Share Tech Mono',monospace" font-size="10">coil 3 = 0 / 1  (alarm state)</text>
+
+      <!-- GND dashed rail – bottom y=410, label y=422 -->
+      <line x1="164" y1="110" x2="164" y2="410" stroke="#2a3a4a" stroke-width="1" stroke-dasharray="4 3" fill="none"/>
+      <line x1="164" y1="410" x2="340" y2="410" stroke="#2a3a4a" stroke-width="1" stroke-dasharray="4 3" fill="none"/>
+      <line x1="340" y1="410" x2="340" y2="150" stroke="#2a3a4a" stroke-width="1" stroke-dasharray="4 3" fill="none"/>
+      <text x="230" y="422" text-anchor="middle" fill="#2a3a4a" font-family="'Share Tech Mono',monospace" font-size="10">GND (common ground)</text>
+
+    </svg>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+      <div class="ctrl-card">
+        <label>BUZZER AMPLITUDE SIMULATION</label>
+        <div class="slider-row">
+          <input type="range" min="0" max="1000" value="0" id="amp_slider" oninput="ampUpdate(this.value)">
+          <span class="amp-val" id="amp_val">0</span>
+        </div>
+        <div class="amp-bar-wrap">
+          <div class="amp-bar" id="amp_bar"></div>
+        </div>
+        <div class="thresholds">
+          <span>AMP_OFF: 80</span>
+          <span>HYSTERESIS</span>
+          <span>AMP_ON: 300</span>
+        </div>
+      </div>
+
+      <div class="ctrl-card coil-card">
+        <label>MODBUS COIL 3</label>
+        <div class="coil-row">
+          <div class="coil-led" id="coil_led"></div>
+          <span class="coil-state" id="coil_state">0 – OK</span>
+        </div>
+        <div class="coil-sub">10.10.10.10:502<br>→ PC popup + PLC DI</div>
+      </div>
+
+      <div class="ctrl-card alarm-card">
+        <label>WINDOWS ALARM</label>
+        <div class="alarm-window" id="alarm_win">
+          <div class="alarm-title-bar">ALARM</div>
+          <div class="alarm-text" id="alarm_txt">!!! Alarm !!!</div>
+          <div class="alarm-mute">🔇 mute</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEGEND -->
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#39ff14"></div> Silent: amp &lt; 80</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ffd700"></div> Hysteresis: 80–300</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ff2244"></div> Alarm: amp &gt; 300 (100ms delay)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#F5C518"></div> Ethernet / RJ45</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div> Modbus TCP</div>
+    </div>
+  </div>
+
+  <!-- SPEC CARDS -->
+  <div class="specs">
+    <div class="spec-card">
+      <h3>HARDWARE</h3>
+      <div class="spec-row"><span class="spec-key">Board</span><span class="spec-val">Waveshare ESP32-S3-ETH</span></div>
+      <div class="spec-row"><span class="spec-key">Ethernet</span><span class="spec-val">W5500 (SPI)</span></div>
+      <div class="spec-row"><span class="spec-key">ADC pin</span><span class="spec-val">IO17 / 13-bit</span></div>
+      <div class="spec-row"><span class="spec-key">Circuit</span><span class="spec-val">10k/10k + 100nF</span></div>
+      <div class="spec-row"><span class="spec-key">Power</span><span class="spec-val">USB-C 5V</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>FIRMWARE</h3>
+      <div class="spec-row"><span class="spec-key">Framework</span><span class="spec-val">Arduino (ESP32 core)</span></div>
+      <div class="spec-row"><span class="spec-key">Library</span><span class="spec-val">ModbusTCPSlave</span></div>
+      <div class="spec-row"><span class="spec-key">Samples</span><span class="spec-val">300 per cycle</span></div>
+      <div class="spec-row"><span class="spec-key">AMP_ON / AMP_OFF</span><span class="spec-val">300 / 80</span></div>
+      <div class="spec-row"><span class="spec-key">Delays</span><span class="spec-val">100ms ON / 500ms OFF</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>MODBUS TCP</h3>
+      <div class="spec-row"><span class="spec-key">IP</span><span class="spec-val">10.10.10.10</span></div>
+      <div class="spec-row"><span class="spec-key">Port</span><span class="spec-val">502</span></div>
+      <div class="spec-row"><span class="spec-key">Coil</span><span class="spec-val">3 (alarm state)</span></div>
+      <div class="spec-row"><span class="spec-key">Unit ID</span><span class="spec-val">1</span></div>
+      <div class="spec-row"><span class="spec-key">Clients</span><span class="spec-val">PC / PLC / any</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>PYTHON APP</h3>
+      <div class="spec-row"><span class="spec-key">Language</span><span class="spec-val">Python 3.10+</span></div>
+      <div class="spec-row"><span class="spec-key">GUI</span><span class="spec-val">tkinter (WinForms style)</span></div>
+      <div class="spec-row"><span class="spec-key">Modbus</span><span class="spec-val">pymodbus 3.6+</span></div>
+      <div class="spec-row"><span class="spec-key">Poll interval</span><span class="spec-val">150 ms</span></div>
+      <div class="spec-row"><span class="spec-key">Sound</span><span class="spec-val">pygame (alarm.wav)</span></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 <a href="https://github.com/Orimslav" target="_blank">orimslav</a> &nbsp;|&nbsp; ESP32-S3-ETH Audio → Modbus TCP Converter &nbsp;|&nbsp; Arduino + Python</p>
+</footer>
+
+<style>
+.blink-alarm { animation: blink-alarm 0.6s ease-in-out infinite; }
+</style>
+
+<script>
+var alarmOn = false;
+
+function ampUpdate(v) {
+  v = parseInt(v);
+  document.getElementById('amp_val').textContent = v;
+  var bar = document.getElementById('amp_bar');
+  bar.style.width = Math.min(100, v / 10) + '%';
+  if (v > 300) {
+    bar.style.background = '#ff2244';
+    setAlarm(true);
+  } else if (v < 80) {
+    bar.style.background = '#39ff14';
+    setAlarm(false);
+  } else {
+    bar.style.background = '#ffd700';
+    /* hysteresis – no state change */
+  }
+}
+
+function setAlarm(on) {
+  if (alarmOn === on) return;
+  alarmOn = on;
+
+  var led    = document.getElementById('coil_led');
+  var state  = document.getElementById('coil_state');
+  var win    = document.getElementById('alarm_win');
+  var txt    = document.getElementById('alarm_txt');
+  var sbg    = document.getElementById('pc_screen_bg');
+  var okTxt  = document.getElementById('pc_ok_txt');
+  var alTxt  = document.getElementById('pc_alarm_txt');
+
+  if (on) {
+    led.classList.add('alarm');
+    state.textContent = '1 – ALARM';
+    state.style.color = '#ff2244';
+    win.classList.add('active');
+    txt.classList.add('active');
+    sbg.setAttribute('fill', '#3a1a1a');
+    sbg.setAttribute('stroke', '#ff2244');
+    okTxt.style.display = 'none';
+    alTxt.style.display = 'block';
+  } else {
+    led.classList.remove('alarm');
+    state.textContent = '0 – OK';
+    state.style.color = '';
+    win.classList.remove('active');
+    txt.classList.remove('active');
+    sbg.setAttribute('fill', '#1e2d40');
+    sbg.setAttribute('stroke', '#378ADD');
+    okTxt.style.display = 'block';
+    alTxt.style.display = 'none';
+  }
+}
+</script>
+</body>
+</html>

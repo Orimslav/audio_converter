@@ -1,0 +1,7 @@
+{
+    "modbus_ip": "10.10.10.10",
+    "modbus_port": 502,
+    "coil_address": 3,
+    "poll_ms": 150,
+    "alarm_text": "!!! Alarm 1 April !!!"
+}
