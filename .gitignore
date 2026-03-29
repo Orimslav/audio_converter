@@ -9,7 +9,6 @@ alarm_monitor/build/
 alarm_monitor/dist/
 alarm_monitor/__pycache__/
 alarm_monitor/*.pyc
-alarm_monitor/*.spec
 
 # Claude Code local settings
 .claude/

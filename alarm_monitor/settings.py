@@ -4,8 +4,16 @@ settings.py – Load and save application configuration from config.json.
 
 import json
 import os
+import sys
 
-CONFIG_FILE = os.path.join(os.path.dirname(__file__), "config.json")
+# When running as a PyInstaller frozen exe, __file__ points to the temp extraction
+# directory which is deleted on exit. Use the exe's own directory instead.
+if getattr(sys, "frozen", False):
+    _base_dir = os.path.dirname(sys.executable)
+else:
+    _base_dir = os.path.dirname(__file__)
+
+CONFIG_FILE = os.path.join(_base_dir, "config.json")
 
 DEFAULTS = {
     "modbus_ip": "10.10.10.10",

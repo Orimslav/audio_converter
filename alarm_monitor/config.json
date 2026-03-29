@@ -1,5 +1,5 @@
 {
-    "modbus_ip": "10.10.10.10",
+    "modbus_ip": "192.168.3.15",
     "modbus_port": 502,
     "coil_address": 3,
     "poll_ms": 150,
