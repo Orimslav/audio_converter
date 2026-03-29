@@ -80,6 +80,23 @@ See [`alarm_monitor/`](alarm_monitor/)
 | RESET_TIME     | 500 ms                    |
 | NUM_SAMPLES    | 300                       |
 
+## Download
+
+Pre-built Windows executable is available on the [Releases](https://github.com/Orimslav/audio_converter/releases) page.
+
+Extract and run `AlarmMonitor.exe`. Keep `config.json` in the same folder — it is created automatically on first run.
+
+## Release
+
+A new release is built automatically by GitHub Actions when a version tag is pushed:
+
+```bash
+git tag v1.x.x
+git push origin v1.x.x
+```
+
+The workflow builds `AlarmMonitor.exe` via PyInstaller on Windows and publishes it as a GitHub Release asset.
+
 ## Repository structure
 
 ```
@@ -88,7 +105,11 @@ AudioConverter/
 ├── README.sk.md
 ├── CLAUDE.md
 ├── INSTALACIA_ESP32S3.md
+├── index.html                   # GitHub Pages
 ├── .gitignore
+│
+├── .github/workflows/
+│   └── build-release.yml        # CI: build exe on v* tag
 │
 ├── 20251216_audio_modbus_esp32s3_ModbusTCPSlave/
 │   └── *.ino                    # Arduino firmware
@@ -112,6 +133,7 @@ AudioConverter/
     ├── sound_service.py
     ├── settings.py
     ├── config.json
+    ├── AlarmMonitor.spec
     ├── requirements.txt
     ├── alarm.wav
     └── img/

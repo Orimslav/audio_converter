@@ -80,6 +80,21 @@ Pozri [`alarm_monitor/`](alarm_monitor/)
 | RESET_TIME     | 500 ms                    |
 | NUM_SAMPLES    | 300                       |
 
+## Stiahnutie
+
+Predkompilovaný exe je dostupný na stránke [Releases](https://github.com/Orimslav/audio_converter/releases).
+
+Rozbaľ a spusti `AlarmMonitor.exe`. `config.json` musí byť v rovnakom priečinku — pri prvom spustení sa vytvorí automaticky.
+
+## Vydanie novej verzie
+
+GitHub Actions automaticky zbuilduje exe keď pushneš tag:
+
+```bash
+git tag v1.x.x
+git push origin v1.x.x
+```
+
 ## Štruktúra repozitára
 
 ```
@@ -88,7 +103,11 @@ AudioConverter/
 ├── README.sk.md
 ├── CLAUDE.md
 ├── INSTALACIA_ESP32S3.md
+├── index.html                   # GitHub Pages
 ├── .gitignore
+│
+├── .github/workflows/
+│   └── build-release.yml        # CI: build exe pri tagu v*
 │
 ├── 20251216_audio_modbus_esp32s3_ModbusTCPSlave/
 │   └── *.ino                    # Arduino firmware
@@ -112,6 +131,7 @@ AudioConverter/
     ├── sound_service.py
     ├── settings.py
     ├── config.json
+    ├── AlarmMonitor.spec
     ├── requirements.txt
     ├── alarm.wav
     └── img/

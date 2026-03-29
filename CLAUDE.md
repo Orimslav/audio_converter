@@ -37,7 +37,11 @@ AudioConverter/
 ├── README.sk.md                                     # Slovak readme
 ├── CLAUDE.md                                        # tento súbor
 ├── INSTALACIA_ESP32S3.md                            # návod na setup ESP32
+├── index.html                                       # GitHub Pages webstránka
 ├── .gitignore
+│
+├── .github/workflows/
+│   └── build-release.yml                           # GitHub Actions: build exe pri tagu v*
 │
 ├── 20251216_audio_modbus_esp32s3_ModbusTCPSlave/
 │   └── *.ino                                        # Arduino firmware
@@ -61,6 +65,7 @@ AudioConverter/
     ├── sound_service.py                             # pygame WAV prehrávanie
     ├── settings.py                                  # config.json manager
     ├── config.json                                  # konfigurácia
+    ├── AlarmMonitor.spec                            # PyInstaller spec
     ├── requirements.txt
     ├── alarm.wav
     └── img/                                         # loga (orimslav)
@@ -138,7 +143,34 @@ NUM_SAMPLES    = 300   // ADC samples per measurement
 - pymodbus 3.12+ používa parameter `device_id` namiesto `slave`
 - Všetky komentáre v kóde sú v angličtine (C#, Python, Arduino)
 
+## Release a CI/CD
+
+- GitHub Actions workflow: `.github/workflows/build-release.yml`
+- Spustí sa automaticky pri push tagu `v*` (napr. `v1.0.0`)
+- Builduje `AlarmMonitor.exe` cez PyInstaller na `windows-latest`
+- Vytvorí GitHub Release s `AlarmMonitor.exe` a `config.json`
+
+### Postup vydania novej verzie
+```bash
+git tag v1.x.x
+git push origin v1.x.x
+```
+
+## GitHub Pages
+
+- `index.html` v roote je publikovaný ako GitHub Pages
+- URL: `https://orimslav.github.io/audio_converter/`
+- Nastavenie: Settings → Pages → Branch: main / (root)
+
 ## Stav projektu
 
 Projekt je funkčný (2026-03-29). Python aplikácia bola vytvorená spolu s Claude ako cross-platform alternatíva k pôvodnej C# aplikácii.
-Posledné zmeny: pridaný `alarm_text` do Python konfigurácie, preložené komentáre v kóde do angličtiny, pripravené README.md a README.sk.md, .gitignore.
+
+Posledné zmeny:
+- pridaný `alarm_text` do Python konfigurácie (Settings dialog + config.json)
+- preložené všetky komentáre v kóde do angličtiny (C#, Python, Arduino)
+- opravená IP adresa vo firmware (10.10.10.10)
+- opravené ukladanie config.json vo frozen exe (`sys.frozen` detekcia)
+- pripravené README.md, README.sk.md, .gitignore
+- GitHub Actions workflow pre automatický build exe pri tagu
+- GitHub Pages pre index.html
