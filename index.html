@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Audio Signal → Modbus TCP Converter | ESP32-S3-ETH</title>
+<link rel="icon" type="image/x-icon" href="alarm_monitor/img/orimslav_logo_blue_transparent.ico">
+<link rel="shortcut icon" type="image/x-icon" href="alarm_monitor/img/orimslav_logo_blue_transparent.ico">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&display=swap');
 
@@ -71,6 +73,30 @@ header h1 span { color: var(--accent); }
   box-shadow: 0 0 8px var(--green);
   margin-left: auto;
   animation: pulse-dot 1.8s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+/* ORIMSLAV brand logo (top bar, left side) */
+.brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.brand img {
+  height: 32px;
+  width: auto;
+  display: block;
+  transition: opacity 0.2s;
+}
+
+.brand:hover img { opacity: 0.7; }
+
+.brand-name {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--dim);
+  letter-spacing: 1px;
   flex-shrink: 0;
 }
 
@@ -378,6 +404,10 @@ footer a { color: var(--accent); text-decoration: none; }
 <body>
 
 <header>
+  <a class="brand" href="https://orimslav.github.io/" target="_blank" rel="noopener" title="orimslav.github.io">
+    <img src="alarm_monitor/img/orimslav_logo_blue_transparent.png" alt="Orimslav logo">
+  </a>
+  <span class="brand-name">AudioConverter</span>
   <div class="badge">IoT PROJECT</div>
   <h1>Machine Audio Out <span>→ Modbus TCP</span></h1>
   <div class="status-dot"></div>
