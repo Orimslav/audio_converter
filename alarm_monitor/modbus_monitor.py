@@ -1,7 +1,7 @@
 """
 modbus_monitor.py – Polls a single Modbus TCP coil at a fixed interval.
 
-Replicates ModbusMonitor.cs behaviour:
+Behaviour:
   - connect timeout  : 1500 ms
   - read timeout     : 1200 ms
   - goes offline after 3 consecutive failures

@@ -14,7 +14,7 @@
  * Network settings:
  * - IP: 10.10.10.10
  * - Mask: 255.255.255.0
- * - Gateway: 192.168.3.254
+ * - Gateway: 10.10.10.254
  * - Modbus Port: 502
  * - Coil: 3
  */
@@ -36,7 +36,7 @@
 // Network settings
 byte mac[] = { 0xDE, 0xAD, 0xBE, 0xEF, 0xFE, 0xED };
 IPAddress local_IP(10, 10, 10, 10);
-IPAddress gateway(192, 168, 3, 254);
+IPAddress gateway(10, 10, 10, 254);
 IPAddress subnet(255, 255, 255, 0);
 
 // Modbus settings

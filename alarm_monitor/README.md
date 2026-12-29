@@ -1,6 +1,6 @@
 # Alarm Monitor – Python
 
-Python replica of the C# AlarmMonitor WinForms application.
+Tray application that polls one Modbus TCP coil and shows an alarm popup with a looping sound.
 
 ## Run
 
@@ -21,7 +21,9 @@ venv\Scripts\pip install -r requirements.txt
 
 ## Configuration
 
-Edit `config.json` directly or via the Settings dialog in the tray menu.
+Right-click the tray icon → **Settings** to change the IP address and the other values.
+The application reconnects as soon as you save; no restart is needed.
+You can also edit `config.json` by hand, then restart the application.
 
 | Key           | Default        | Description                        |
 |---------------|----------------|------------------------------------|
@@ -48,7 +50,7 @@ Edit `config.json` directly or via the Settings dialog in the tray menu.
 alarm_monitor/
   main.py                – entry point
   modbus_monitor.py      – Modbus TCP polling (pymodbus, parameter device_id)
-  alarm_state_machine.py – state machine (replica of AlarmStateMachine.cs)
+  alarm_state_machine.py – alarm state machine
   alarm_form.py          – popup window with logo and alarm text
   sound_service.py       – alarm.wav looping playback (pygame)
   tray_app.py            – tray icon, Settings dialog, Test Alarm
@@ -71,14 +73,14 @@ alarm_monitor/
 
 | Package   | Version | Purpose                     |
 |-----------|---------|-----------------------------|
-| pymodbus  | ≥3.6.0  | Modbus TCP client           |
+| pymodbus  | ≥3.10.0 | Modbus TCP client           |
 | pygame    | ≥2.5.0  | WAV playback                |
 | pystray   | ≥0.19.0 | Tray icon                   |
 | Pillow    | ≥10.0.0 | Icon drawing and logo       |
 
 ## Development notes
 
-- **pymodbus 3.12+**: slave ID parameter is `device_id`, not `slave`
+- **pymodbus 3.10+**: slave ID parameter is `device_id`, not `slave`
   ```python
   client.read_coils(address=3, count=1, device_id=1)
   ```

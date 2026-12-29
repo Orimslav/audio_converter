@@ -1,7 +1,7 @@
 """
 sound_service.py – Looping WAV playback using pygame.mixer.
 
-Replicates SoundService.cs: StartLoop() / Stop().
+start_loop() repeats the sound until stop() is called.
 """
 
 import os

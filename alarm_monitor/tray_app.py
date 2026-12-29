@@ -1,7 +1,7 @@
 """
 tray_app.py – System tray icon and application orchestration.
 
-Replicates TrayAppContext.cs:
+Behaviour:
   - Gold icon when Modbus is online, gray when offline
   - Alarm popup + looping sound on AlarmActivated
   - Mute stops sound (popup stays open)
@@ -38,7 +38,7 @@ except ImportError:
 
 
 # ------------------------------------------------------------------ #
-# Icon drawing (replicates IconFactory.cs)                             #
+# Icon drawing                                                          #
 # ------------------------------------------------------------------ #
 
 def _create_icon_image(color: str) -> Image.Image:
@@ -127,14 +127,23 @@ class SettingsDialog(tk.Toplevel):
             messagebox.showerror("Error", "Port, coil and poll must be integers.", parent=self)
             return
 
+        ip = self._ip_var.get().strip()
+        if not ip:
+            messagebox.showerror("Error", "Enter the Modbus IP address.", parent=self)
+            return
+
         config = {
-            "modbus_ip": self._ip_var.get().strip(),
+            "modbus_ip": ip,
             "modbus_port": port,
             "coil_address": coil,
             "poll_ms": poll,
             "alarm_text": self._alarm_text_var.get(),
         }
-        cfg_module.save(config)
+        try:
+            cfg_module.save(config)
+        except OSError as exc:
+            messagebox.showerror("Error", f"Could not save config.json:\n{exc}", parent=self)
+            return
         self.destroy()
         on_saved(config)
 
@@ -202,6 +211,10 @@ class TrayApp:
 
     def _stop_modbus(self) -> None:
         if self._modbus:
+            # Detach callbacks first: the old thread reports "offline" as it ends,
+            # which can arrive after the new monitor is already online.
+            self._modbus.on_coil_value = lambda _value: None
+            self._modbus.on_connection_state = lambda _online: None
             self._modbus.stop()
             self._modbus = None
 

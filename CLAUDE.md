@@ -3,11 +3,10 @@
 ## Prehľad projektu
 
 **AudioConverter** je systém na detekciu audio signálu a správu alarmu.
-Skladá sa z troch hlavných komponentov:
+Skladá sa z dvoch hlavných komponentov:
 
 1. **ESP32-S3 Firmware (Arduino)** — hardvér, detekuje audio, exponuje stav cez Modbus TCP
-2. **C# WinForms aplikácia (AlarmMonitor)** — natívna Windows aplikácia
-3. **Python Tkinter aplikácia (alarm_monitor)** — cross-platform klon C# aplikácie (vytvorená spoločne s Claude)
+2. **Python Tkinter aplikácia (alarm_monitor)** — tray aplikácia s alarmovým oknom a zvukom
 
 ## Architektúra a tok dát
 
@@ -21,7 +20,7 @@ Audio signál (jack kábel)
 [Modbus TCP Server — 10.10.10.10:502]
    └─ Coil 3: bool (0 = OK, 1 = ALARM)
       ↓
-[Modbus TCP Klient — C# alebo Python]
+[Modbus TCP Klient — Python aplikácia alebo PLC]
       ↓
 [AlarmStateMachine]
       ├─ AlarmActivated  → popup + zvuk
@@ -46,16 +45,6 @@ AudioConverter/
 ├── 20251216_audio_modbus_esp32s3_ModbusTCPSlave/
 │   └── *.ino                                        # Arduino firmware
 │
-├── AlarmMonitor/                                    # C# WinForms
-│   ├── Program.cs
-│   ├── TrayAppContext.cs                            # orchestrator
-│   ├── ModbusMonitor.cs                             # Modbus TCP klient
-│   ├── AlarmStateMachine.cs                         # stavový automat
-│   ├── AlarmForm.cs                                 # alarm popup
-│   ├── SoundService.cs                              # WAV prehrávanie
-│   ├── IconFactory.cs                               # dynamické tray ikony
-│   └── alarm.wav
-│
 └── alarm_monitor/                                   # Python Tkinter (vytvorené s Claude)
     ├── main.py
     ├── tray_app.py                                  # orchestrator
@@ -71,7 +60,7 @@ AudioConverter/
     └── img/                                         # loga (orimslav)
 ```
 
-## Konfigurácia (zdieľaná pre C# aj Python)
+## Konfigurácia
 
 | Parameter      | Hodnota         |
 |----------------|-----------------|
@@ -82,7 +71,6 @@ AudioConverter/
 | Unit ID        | 1               |
 
 **Python** ukladá konfiguráciu do `alarm_monitor/config.json` (meniteľné cez Settings dialog).
-**C#** má konfiguráciu hardcoded v `TrayAppContext.cs`.
 
 Python `config.json` obsahuje aj `alarm_text` — text zobrazený v alarm popupe (default `"!!! Alarm !!!"`).
 
@@ -117,13 +105,9 @@ NUM_SAMPLES    = 300   // ADC samples per measurement
 
 ## Závislosti
 
-### C# (AlarmMonitor)
-- .NET 8.0 WinForms
-- NModbus 3.0.81
-
 ### Python (alarm_monitor)
 - Python 3.10+
-- pymodbus >= 3.6.0
+- pymodbus >= 3.10.0
 - pygame >= 2.5.0
 - pystray >= 0.19.0
 - Pillow >= 10.0.0
@@ -134,14 +118,12 @@ NUM_SAMPLES    = 300   // ADC samples per measurement
 
 ## Dôležité poznámky pre vývoj
 
-- Python aplikácia je **1:1 klon** C# aplikácie — rovnaká logika, rovnaké správanie
-- Pri zmene logiky v jednej aplikácii treba zvážiť zmenu aj v druhej
 - `root.withdraw()` na Windows nefunguje správne pre Toplevel — root okno je 1×1 px, off-screen, transparent
-- Modbus polling beží na **daemon thread** — všetky UI operácie musia ísť cez `root.after()` (Python) alebo `SynchronizationContext` (C#)
+- Modbus polling beží na **daemon thread** — všetky UI operácie musia ísť cez `root.after()`
 - Reconnect logika: 3 zlyhania → offline, 800ms delay pred reconnectom
 - Timeouty: connect 1500ms, read 1200ms
-- pymodbus 3.12+ používa parameter `device_id` namiesto `slave`
-- Všetky komentáre v kóde sú v angličtine (C#, Python, Arduino)
+- pymodbus 3.10+ používa parameter `device_id` namiesto `slave`
+- Všetky komentáre v kóde sú v angličtine (Python, Arduino)
 
 ## Release a CI/CD
 
@@ -164,11 +146,11 @@ git push origin v1.x.x
 
 ## Stav projektu
 
-Projekt je funkčný (2026-03-29). Python aplikácia bola vytvorená spolu s Claude ako cross-platform alternatíva k pôvodnej C# aplikácii.
+Projekt je funkčný (2026-03-29).
 
 Posledné zmeny:
 - pridaný `alarm_text` do Python konfigurácie (Settings dialog + config.json)
-- preložené všetky komentáre v kóde do angličtiny (C#, Python, Arduino)
+- preložené všetky komentáre v kóde do angličtiny (Python, Arduino)
 - opravená IP adresa vo firmware (10.10.10.10)
 - opravené ukladanie config.json vo frozen exe (`sys.frozen` detekcia)
 - pripravené README.md, README.sk.md, .gitignore
