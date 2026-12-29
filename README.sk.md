@@ -14,7 +14,7 @@ Audio signál (jack kábel)
 [Modbus TCP Server – 10.10.10.10:502]
    └─ Coil 3: bool (0 = OK, 1 = ALARM)
       ↓
-[Modbus TCP Klient – C# alebo Python]
+[Modbus TCP Klient – Python aplikácia alebo PLC]
       ↓
 [AlarmStateMachine]
    ├─ AlarmActivated  → popup + zvuk v slučke
@@ -30,15 +30,8 @@ Beží na doske **Waveshare ESP32-S3-ETH** s W5500 Ethernetom.
 
 Pozri [`20251216_audio_modbus_esp32s3_ModbusTCPSlave/`](20251216_audio_modbus_esp32s3_ModbusTCPSlave/)
 
-### 2. C# WinForms aplikácia (Windows)
-Natívna Windows tray aplikácia.
-
-Pozri [`AlarmMonitor/`](AlarmMonitor/)
-
-**Závislosti:** .NET 8.0, NModbus 3.0.81
-
-### 3. Python Tkinter aplikácia (cross-platform)
-Cross-platform alternatíva k C# aplikácii s identickým správaním.
+### 2. Python Tkinter aplikácia (cross-platform)
+Aplikácia v systémovej lište, ktorá pri alarme zobrazí okno a prehráva zvuk v slučke.
 Konfigurácia je uložená v `config.json` a editovateľná cez Settings dialóg.
 
 Pozri [`alarm_monitor/`](alarm_monitor/)
@@ -84,7 +77,10 @@ Pozri [`alarm_monitor/`](alarm_monitor/)
 
 Predkompilovaný exe je dostupný na stránke [Releases](https://github.com/Orimslav/audio_converter/releases).
 
-Rozbaľ a spusti `AlarmMonitor.exe`. `config.json` musí byť v rovnakom priečinku — pri prvom spustení sa vytvorí automaticky.
+1. Stiahni `AlarmMonitor.exe` do vlastného priečinka a spusti ho. Python netreba.
+2. Klikni pravým na ikonu v lište → **Settings**, zadaj IP adresu svojho Modbus TCP zariadenia a ulož.
+
+Nastavenia sa ukladajú do `config.json` vedľa exe. Ak tento súbor chýba, použijú sa predvolené hodnoty z tabuľky vyššie.
 
 ## Vydanie novej verzie
 
@@ -111,16 +107,6 @@ AudioConverter/
 │
 ├── 20251216_audio_modbus_esp32s3_ModbusTCPSlave/
 │   └── *.ino                    # Arduino firmware
-│
-├── AlarmMonitor/                # C# WinForms
-│   ├── Program.cs
-│   ├── TrayAppContext.cs
-│   ├── ModbusMonitor.cs
-│   ├── AlarmStateMachine.cs
-│   ├── AlarmForm.cs
-│   ├── SoundService.cs
-│   ├── IconFactory.cs
-│   └── alarm.wav
 │
 └── alarm_monitor/               # Python Tkinter
     ├── main.py

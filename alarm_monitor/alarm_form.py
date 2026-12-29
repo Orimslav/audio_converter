@@ -1,7 +1,7 @@
 """
 alarm_form.py – Alarm popup window.
 
-Replicates AlarmForm.cs:
+Window layout and behaviour:
   - 900 x 350 px, TopMost, FixedDialog, no Min/Max buttons
   - Company logo on the left (100 x 100 px)
   - Large "!!! Alarm !!!" label (42pt bold)
@@ -32,7 +32,7 @@ class AlarmForm(tk.Toplevel):
         self.geometry("900x350")
         self._center()
 
-        # X button closes the visual window (sound keeps playing) – same as C# original.
+        # X button closes the visual window (sound keeps playing).
         self.protocol("WM_DELETE_WINDOW", self.destroy)
 
         # ---- Mute button (packed first so it anchors to bottom) ----

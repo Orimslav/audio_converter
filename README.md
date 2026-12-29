@@ -14,7 +14,7 @@ Audio signal (jack cable)
 [Modbus TCP Server – 10.10.10.10:502]
    └─ Coil 3: bool (0 = OK, 1 = ALARM)
       ↓
-[Modbus TCP Client – C# or Python]
+[Modbus TCP Client – Python app or PLC]
       ↓
 [AlarmStateMachine]
    ├─ AlarmActivated  → popup + looping sound
@@ -30,15 +30,8 @@ Reads audio amplitude from ADC pin IO17 and exposes alarm state as Modbus TCP co
 
 See [`20251216_audio_modbus_esp32s3_ModbusTCPSlave/`](20251216_audio_modbus_esp32s3_ModbusTCPSlave/)
 
-### 2. C# WinForms Application (Windows)
-Native Windows tray application.
-
-See [`AlarmMonitor/`](AlarmMonitor/)
-
-**Dependencies:** .NET 8.0, NModbus 3.0.81
-
-### 3. Python Tkinter Application (cross-platform)
-Cross-platform alternative to the C# app with identical behaviour.
+### 2. Python Tkinter Application (cross-platform)
+Tray application that shows a popup and plays a looping sound while the alarm is active.
 Configuration is stored in `config.json` and editable via the Settings dialog.
 
 See [`alarm_monitor/`](alarm_monitor/)
@@ -84,7 +77,10 @@ See [`alarm_monitor/`](alarm_monitor/)
 
 Pre-built Windows executable is available on the [Releases](https://github.com/Orimslav/audio_converter/releases) page.
 
-Extract and run `AlarmMonitor.exe`. Keep `config.json` in the same folder — it is created automatically on first run.
+1. Download `AlarmMonitor.exe` into its own folder and run it. Python is not needed.
+2. Right-click the tray icon → **Settings**, enter the IP address of your Modbus TCP device and save.
+
+The settings are stored in `config.json` next to the exe. Without that file the defaults from the table above are used.
 
 ## Release
 
@@ -113,16 +109,6 @@ AudioConverter/
 │
 ├── 20251216_audio_modbus_esp32s3_ModbusTCPSlave/
 │   └── *.ino                    # Arduino firmware
-│
-├── AlarmMonitor/                # C# WinForms
-│   ├── Program.cs
-│   ├── TrayAppContext.cs
-│   ├── ModbusMonitor.cs
-│   ├── AlarmStateMachine.cs
-│   ├── AlarmForm.cs
-│   ├── SoundService.cs
-│   ├── IconFactory.cs
-│   └── alarm.wav
 │
 └── alarm_monitor/               # Python Tkinter
     ├── main.py

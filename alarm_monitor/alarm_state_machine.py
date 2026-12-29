@@ -1,5 +1,5 @@
 """
-alarm_state_machine.py – Exact Python replica of AlarmStateMachine.cs.
+alarm_state_machine.py – Alarm state machine (activate, mute, delayed clear).
 
 State transitions:
   coil = 1  → cancel clear-delay, if not active: activate alarm
