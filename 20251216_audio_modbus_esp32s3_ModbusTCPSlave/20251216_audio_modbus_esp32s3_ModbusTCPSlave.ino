@@ -8,7 +8,8 @@
  * Hardware:
  * - Waveshare ESP32-S3-ETH
  * - W5500 Ethernet (via SPI)
- * - Audio jack signal -> 100nF capacitor -> 10k/10k voltage divider -> IO17 (ADC)
+ * - Audio jack signal -> 100nF capacitor in series (blocks DC) -> IO17 (ADC)
+ * - Bias for IO17: 10k to 3.3V and 10k to GND (about 1.65V)
  * - USB-C power supply
  *
  * Network settings:
@@ -147,7 +148,7 @@ void setup() {
 
   // Configure audio pin as analog input
   pinMode(AUDIO_PIN, INPUT);
-  analogReadResolution(13);       // ESP32-S3 has 13-bit ADC (0-8191)
+  analogReadResolution(13);       // 12-bit ADC, scaled to 13 bits (0-8191)
   analogSetAttenuation(ADC_11db); // Range ~0-3.3V
 
   // Initialize Modbus coils

@@ -12,7 +12,7 @@ from tray_app import TrayApp
 def main() -> None:
     # Hidden root window – tkinter event loop must run on the main thread.
     # NOTE: root.withdraw() on Windows prevents child Toplevel windows from appearing,
-    # so we make the root transparent and off-screen instead of withdrawing it.
+    # so we make the root transparent and 1×1 px instead of withdrawing it.
     root = tk.Tk()
     root.overrideredirect(True)       # no title bar / taskbar button
     root.geometry("1x1+0+0")          # 1×1 pixel at top-left corner

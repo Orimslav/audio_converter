@@ -67,7 +67,7 @@ alarm_monitor/
 - IP: 10.10.10.10, port 502
 - Coil 3 = 1 when audio amplitude > 300 (AMP_ON threshold)
 - Coil 3 = 0 when amplitude < 80 (AMP_OFF) for 500 ms
-- W5500 supports up to **8 simultaneous TCP sockets** → up to 8 PCs can monitor the alarm at once
+- W5500 has **8 TCP sockets**, so at most 8 clients can be connected at once
 
 ## Dependencies
 
@@ -88,3 +88,5 @@ alarm_monitor/
   Workaround: call `root.deiconify()` before creating `AlarmForm`, then `root.withdraw()`.
 - **Test Alarm** in the tray menu goes through the state machine (`on_polled_value(True)`) –
   mute works, window closes automatically after 3 seconds (when real coil = 0).
+  Without a connected device nothing reports coil = 0, so the test alarm stays active: mute it and close
+  the window. The next test works after a device connects or the application restarts.

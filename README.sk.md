@@ -7,7 +7,7 @@ Systém na detekciu audio signálu na PC a spustenie vizuálneho a zvukového al
 ```
 Audio signál (jack kábel)
       ↓
-[ESP32-S3 ADC pin IO17]  ← 100nF kondenzátor + delič 10k/10k
+[ESP32-S3 ADC pin IO17]  ← 100nF kondenzátor v sérii + predpätie 10k/10k (3.3V/GND, cca 1.65V)
       ↓
 [Detekcia audio – amplitúdová analýza, 300 vzoriek]
       ↓
@@ -66,7 +66,7 @@ Pozri [`alarm_monitor/`](alarm_monitor/)
 |----------------|---------------------------|
 | Doska          | Waveshare ESP32-S3-ETH    |
 | Ethernet       | W5500 cez SPI (GPIO 9–14) |
-| ADC vstup      | IO17, 13-bit (0–8191)     |
+| ADC vstup      | IO17, stupnica 0–8191     |
 | AMP_ON         | 300                       |
 | AMP_OFF        | 80                        |
 | DETECTION_TIME | 100 ms                    |

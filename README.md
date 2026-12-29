@@ -7,7 +7,7 @@ A system for detecting an audio signal on a PC and triggering a visual and audib
 ```
 Audio signal (jack cable)
       ↓
-[ESP32-S3 ADC pin IO17]  ← 100nF capacitor + 10k/10k voltage divider
+[ESP32-S3 ADC pin IO17]  ← 100nF series capacitor + 10k/10k bias (3.3V/GND, about 1.65V)
       ↓
 [Audio detection – amplitude analysis, 300 samples]
       ↓
@@ -66,7 +66,7 @@ See [`alarm_monitor/`](alarm_monitor/)
 |----------------|---------------------------|
 | Board          | Waveshare ESP32-S3-ETH    |
 | Ethernet       | W5500 via SPI (GPIO 9–14) |
-| ADC input      | IO17, 13-bit (0–8191)     |
+| ADC input      | IO17, scale 0–8191        |
 | AMP_ON         | 300                       |
 | AMP_OFF        | 80                        |
 | DETECTION_TIME | 100 ms                    |
