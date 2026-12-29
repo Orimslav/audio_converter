@@ -13,7 +13,7 @@ Skladá sa z dvoch hlavných komponentov:
 ```
 Audio signál (jack kábel)
       ↓
-[ESP32-S3 ADC pin IO17]  ← 100nF kondenzátor + delič 10k/10k
+[ESP32-S3 ADC pin IO17]  ← 100nF kondenzátor v sérii + predpätie 10k/10k (3.3V/GND, cca 1.65V)
       ↓
 [Audio detekcia — amplitúdová analýza, 300 vzoriek]
       ↓

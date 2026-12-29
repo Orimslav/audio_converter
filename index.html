@@ -483,7 +483,7 @@ footer a { color: var(--accent); text-decoration: none; }
       </g>
 
       <!-- Resistor 1 (10k) -->
-      <g class="nd" onclick="alert('Voltage divider – Resistor 1\n10kΩ (brown-black-orange-gold)\nDivides buzzer voltage to safe ADC level\n~0–1.65V output for 0–3.3V input range')">
+      <g class="nd" onclick="alert('Bias resistor 1\n10kΩ (brown-black-orange-gold)\nFrom 3.3V to IO17\nWith R2 holds IO17 at about 1.65V')">
         <rect x="208" y="52" width="34" height="14" rx="6" fill="#D4A84B" stroke="#8B6914" stroke-width="1"/>
         <line x1="196" y1="59" x2="208" y2="59" stroke="#aaa" stroke-width="1.5"/>
         <line x1="242" y1="59" x2="252" y2="59" stroke="#aaa" stroke-width="1.5"/>
@@ -495,7 +495,7 @@ footer a { color: var(--accent); text-decoration: none; }
       </g>
 
       <!-- Resistor 2 (10k) -->
-      <g class="nd" onclick="alert('Voltage divider – Resistor 2\n10kΩ (brown-black-orange-gold)\nGround leg of divider\nWith R1 creates 1:1 divider')">
+      <g class="nd" onclick="alert('Bias resistor 2\n10kΩ (brown-black-orange-gold)\nFrom IO17 to GND\nWith R1 holds IO17 at about 1.65V')">
         <rect x="208" y="76" width="34" height="14" rx="6" fill="#D4A84B" stroke="#8B6914" stroke-width="1"/>
         <line x1="196" y1="83" x2="208" y2="83" stroke="#aaa" stroke-width="1.5"/>
         <line x1="242" y1="83" x2="252" y2="83" stroke="#aaa" stroke-width="1.5"/>
@@ -507,7 +507,7 @@ footer a { color: var(--accent); text-decoration: none; }
       </g>
 
       <!-- Capacitor 100nF -->
-      <g class="nd" onclick="alert('Filter capacitor – 100nF\nLow-pass filter for audio signal\nRemoves high-frequency noise\nSmooths ADC readings')">
+      <g class="nd" onclick="alert('Coupling capacitor – 100nF\nIn series between the jack signal and IO17\nBlocks DC, passes the audio signal')">
         <rect x="276" y="50" width="28" height="38" rx="4" fill="#DAA520" stroke="#B8860B" stroke-width="1.2"/>
         <rect x="278" y="52" width="24" height="34" rx="3" fill="#F5C518" opacity="0.6"/>
         <text x="290" y="64" text-anchor="middle" dominant-baseline="central" fill="#412402" font-family="'Share Tech Mono',monospace" font-size="8" font-weight="bold">0.1K</text>
@@ -727,7 +727,7 @@ footer a { color: var(--accent); text-decoration: none; }
       <div class="spec-row"><span class="spec-key">Board</span><span class="spec-val">Waveshare ESP32-S3-ETH</span></div>
       <div class="spec-row"><span class="spec-key">Ethernet</span><span class="spec-val">W5500 (SPI)</span></div>
       <div class="spec-row"><span class="spec-key">ADC pin</span><span class="spec-val">IO17 / 0–8191</span></div>
-      <div class="spec-row"><span class="spec-key">Circuit</span><span class="spec-val">10k/10k + 100nF</span></div>
+      <div class="spec-row"><span class="spec-key">Circuit</span><span class="spec-val">10k/10k bias + 100nF series</span></div>
       <div class="spec-row"><span class="spec-key">Power</span><span class="spec-val">USB-C 5V</span></div>
     </div>
     <div class="spec-card">

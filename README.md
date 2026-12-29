@@ -7,7 +7,7 @@ A system for detecting an audio signal on a PC and triggering a visual and audib
 ```
 Audio signal (jack cable)
       ↓
-[ESP32-S3 ADC pin IO17]  ← 100nF capacitor + 10k/10k voltage divider
+[ESP32-S3 ADC pin IO17]  ← 100nF series capacitor + 10k/10k bias (3.3V/GND, about 1.65V)
       ↓
 [Audio detection – amplitude analysis, 300 samples]
       ↓

@@ -205,7 +205,7 @@ client.close()
 - W5500 potrebuje čas na inicializáciu - počkaj 5-10 sekúnd
 
 ### Nízke audio hodnoty
-- Skontroluj zapojenie kondenzátora a rezistorov
+- Skontroluj zapojenie: signál z jacku ide cez kondenzátor 100nF v sérii na **IO17**, z IO17 vedie jeden rezistor 10k na 3.3V a druhý 10k na GND
 - Skontroluj, či je jack kábel správne pripojený na **IO17**
 - Zvýš hlasitosť PC
 - Ak je `amp` pri pípnutí stále pod 300, zníž AMP_ON (musí ostať vyššie ako AMP_OFF)

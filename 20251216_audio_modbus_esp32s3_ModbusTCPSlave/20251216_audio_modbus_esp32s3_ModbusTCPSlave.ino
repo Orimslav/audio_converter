@@ -8,7 +8,8 @@
  * Hardware:
  * - Waveshare ESP32-S3-ETH
  * - W5500 Ethernet (via SPI)
- * - Audio jack signal -> 100nF capacitor -> 10k/10k voltage divider -> IO17 (ADC)
+ * - Audio jack signal -> 100nF capacitor in series (blocks DC) -> IO17 (ADC)
+ * - Bias for IO17: 10k to 3.3V and 10k to GND (about 1.65V)
  * - USB-C power supply
  *
  * Network settings:
