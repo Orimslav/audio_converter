@@ -66,7 +66,7 @@ Pozri [`alarm_monitor/`](alarm_monitor/)
 |----------------|---------------------------|
 | Doska          | Waveshare ESP32-S3-ETH    |
 | Ethernet       | W5500 cez SPI (GPIO 9–14) |
-| ADC vstup      | IO17, 13-bit (0–8191)     |
+| ADC vstup      | IO17, stupnica 0–8191     |
 | AMP_ON         | 300                       |
 | AMP_OFF        | 80                        |
 | DETECTION_TIME | 100 ms                    |

@@ -66,7 +66,7 @@ See [`alarm_monitor/`](alarm_monitor/)
 |----------------|---------------------------|
 | Board          | Waveshare ESP32-S3-ETH    |
 | Ethernet       | W5500 via SPI (GPIO 9–14) |
-| ADC input      | IO17, 13-bit (0–8191)     |
+| ADC input      | IO17, scale 0–8191        |
 | AMP_ON         | 300                       |
 | AMP_OFF        | 80                        |
 | DETECTION_TIME | 100 ms                    |

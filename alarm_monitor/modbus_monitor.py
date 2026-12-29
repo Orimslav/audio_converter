@@ -2,8 +2,7 @@
 modbus_monitor.py – Polls a single Modbus TCP coil at a fixed interval.
 
 Behaviour:
-  - connect timeout  : 1500 ms
-  - read timeout     : 1200 ms
+  - timeout          : 1500 ms (connecting and waiting for a reply)
   - goes offline after 3 consecutive failures
   - reconnect delay  : 800 ms
   - unit ID          : 1 (standard for Modbus TCP)

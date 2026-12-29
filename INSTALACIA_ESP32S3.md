@@ -34,22 +34,18 @@ Máš **Waveshare ESP32-S3-ETH** s W5500 Ethernetom!
 
 ### A) Ethernet knižnica (pre W5500)
 
-**Ethernet knižnica je už zahrnutá v ESP32 core**, ale uisti sa, že máš:
+Projekt používa knižnicu **"Ethernet" by Arduino** (`Ethernet.h`). Nie je to `ETH.h` z ESP32 core.
 
 1. Choď do **Tools → Manage Libraries**
 2. Vyhľadaj **"Ethernet"**
-3. Uisti sa, že je nainštalovaná **"Ethernet by Arduino"** (zvyčajne už je)
+3. Uisti sa, že je nainštalovaná **"Ethernet" by Arduino** (s Arduino IDE zvyčajne už je)
 
 ### B) Modbus TCP knižnica
 
 1. Choď do **Tools → Manage Libraries** (Ctrl+Shift+I)
-2. Vyhľadaj **"eModbus"**
-3. Nainštaluj **"eModbus"** od eModbus Team
-
-**ALEBO**
-
-2. Vyhľadaj **"Modbus-ESP8266"**
-3. Nainštaluj **"Modbus-ESP8266"** od Alexander Emelianov (funguje aj na ESP32-S3)
+2. Vyhľadaj **"ModbusTCPSlave"**
+3. Nainštaluj **"ModbusTCPSlave"** od C. M. Bulliner
+4. Potvrď aj inštaláciu závislostí: **ModbusADU**, **ModbusTCPComm** a **ModbusSlaveLogic**
 
 ---
 
@@ -84,7 +80,7 @@ V **Tools** menu nastav:
 
 ## 6. Nahraj kód
 
-1. Otvor súbor **audio_modbus_esp32s3_w5500.ino** v Arduino IDE
+1. Otvor súbor **20251216_audio_modbus_esp32s3_ModbusTCPSlave.ino** v Arduino IDE
 2. Klikni na **Verify** (✓) aby sa kód skompiloval
 3. Ak je kompilácia OK, klikni na **Upload** (→)
 4. **DÔLEŽITÉ**: Ak upload nefunguje, stlač a drž tlačidlo **BOOT** (GPIO0) na doske počas uploadu
@@ -96,39 +92,47 @@ V **Tools** menu nastav:
 
 1. Otvor **Serial Monitor** (Tools → Serial Monitor)
 2. Nastav Baud Rate na **115200**
-3. Mal by si vidieť výpisy:
+3. Mal by si vidieť výpisy (skrátené):
    ```
    === Audio Signal Detector - Modbus TCP Server ===
    Hardware: Waveshare ESP32-S3-ETH
-   Ethernet pripojený!
-   IP adresa: 10.10.10.10
-   Modbus TCP server beží...
-   Audio hodnota: 150 | Link: UP | Coil 3: 0 (OK)
+   ...
+   Ethernet connected!
+   IP address: 10.10.10.10
+   ...
+   Modbus TCP server running on port: 502
+   Coil address for alarm: 3
+   ...
+   === SYSTEM READY ===
+   Waiting for audio signal...
+
+   min: 0 | max: 24 | amp: 24 | Link: UP | Coil 3: 0 (OK)
    ```
 
 ---
 
 ## 8. Ladenie citlivosti
 
-V kóde je parameter:
+Firmvér nemeria jednu hodnotu, ale **amplitúdu** (`amp`): rozdiel medzi najväčšou a najmenšou z 300 vzoriek.
+V kóde sú dva prahy:
 ```cpp
-#define THRESHOLD 200
+const int AMP_ON  = 300;   // above this value = alarm
+const int AMP_OFF = 80;    // below this value = silence (hysteresis)
 ```
+
+- `amp` nad **AMP_ON** aspoň 100 ms → Coil 3 = 1
+- `amp` pod **AMP_OFF** aspoň 500 ms → Coil 3 = 0
+- medzi prahmi sa stav nemení (hysterézia)
 
 **Ako nastaviť správne:**
 
-1. V Serial Monitore sleduj hodnoty:
-   ```
-   Audio hodnota: 150 | Link: UP | Coil 3: 0 (OK)
-   ```
+1. V Serial Monitore sleduj hodnotu `amp` v tichu. Podľa komentára v kóde býva asi 15-40.
+2. Prehraj pípnutie a sleduj `amp` znova. Podľa komentára v kóde býva asi 900 a viac.
+3. **AMP_OFF** nastav bezpečne nad hodnotu v tichu.
+4. **AMP_ON** nastav bezpečne pod hodnotu pri pípnutí a vždy vyššie ako AMP_OFF.
+5. Po zmene nahraj kód znova.
 
-2. Keď PC prehráva pipnutie, sleduj najvyššiu hodnotu
-3. ESP32-S3 má **13-bit ADC** = hodnoty 0-8191 (nie 0-4095 ako ESP32!)
-4. Nastav THRESHOLD na **polovicu** maximálnej hodnoty
-5. Príklad:
-   - Bez signálu: ~100-200
-   - S pipnutím: ~1000-2000
-   - THRESHOLD nastav na: **500-800**
+Rozsah hodnôt je približne 0-8191. ADC v ESP32-S3 je 12-bitový, `analogReadResolution(13)` výsledok len prepočíta na 13-bitovú stupnicu.
 
 ---
 
@@ -136,8 +140,8 @@ V kóde je parameter:
 
 V Serial Monitore skontroluj:
 ```
-Ethernet pripojený!
-IP adresa: 10.10.10.10
+Ethernet connected!
+IP address: 10.10.10.10
 Link: UP
 ```
 
@@ -162,12 +166,13 @@ Ak vidíš **Link: DOWN**:
 
 ### Linux/Python
 ```bash
-pip install pymodbus
+pip install "pymodbus>=3.10"
 
 python3 -c "
 from pymodbus.client import ModbusTcpClient
 client = ModbusTcpClient('10.10.10.10', port=502)
-result = client.read_coils(3, 1, unit=1)
+client.connect()
+result = client.read_coils(3, count=1, device_id=1)
 print(f'Coil 3: {result.bits[0]}')
 client.close()
 "
@@ -203,11 +208,11 @@ client.close()
 - Skontroluj zapojenie kondenzátora a rezistorov
 - Skontroluj, či je jack kábel správne pripojený na **IO17**
 - Zvýš hlasitosť PC
-- Pamätaj: ESP32-S3 má 13-bit ADC (0-8191), nie 12-bit ako ESP32
+- Ak je `amp` pri pípnutí stále pod 300, zníž AMP_ON (musí ostať vyššie ako AMP_OFF)
 
 ### Vysoké audio hodnoty aj bez signálu
 - Skontroluj GND pripojenie
-- Možno je príliš veľký šum - znož THRESHOLD
+- Ak je `amp` v tichu stále nad 80, je tam šum - zvýš AMP_OFF, prípadne aj AMP_ON
 - Skontroluj kvalitu kondenzátora 100nF
 
 ---

@@ -78,7 +78,7 @@ Python `config.json` obsahuje aj `alarm_text` — text zobrazený v alarm popupe
 
 - Board: **Waveshare ESP32-S3-ETH** (nie klasický ESP32!)
 - Ethernet: W5500 cez SPI (GPIO 9–14)
-- ADC: **13-bit** (rozsah 0–8191), vstup na **IO17**
+- ADC: 12-bit, firmvér ho cez `analogReadResolution(13)` prepočíta na stupnicu 0–8191, vstup na **IO17**
 - Max TCP socketov (W5500): 8
 
 ### Kľúčové parametre firmvéru
@@ -114,23 +114,25 @@ NUM_SAMPLES    = 300   // ADC samples per measurement
 
 ### Arduino (firmware)
 - ModbusTCPSlave (Arduino library)
-- Ethernet, SPI (built-in ESP32 core)
+- Ethernet (Arduino library, nie `ETH.h` z ESP32 core)
+- SPI (built-in ESP32 core)
 
 ## Dôležité poznámky pre vývoj
 
-- `root.withdraw()` na Windows nefunguje správne pre Toplevel — root okno je 1×1 px, off-screen, transparent
+- `root.withdraw()` na Windows nefunguje správne pre Toplevel — root okno je 1×1 px v ľavom hornom rohu, priehľadné
 - Modbus polling beží na **daemon thread** — všetky UI operácie musia ísť cez `root.after()`
 - Reconnect logika: 3 zlyhania → offline, 800ms delay pred reconnectom
-- Timeouty: connect 1500ms, read 1200ms
+- Timeout: 1500 ms, rovnaký pre pripojenie aj čakanie na odpoveď
 - pymodbus 3.10+ používa parameter `device_id` namiesto `slave`
 - Všetky komentáre v kóde sú v angličtine (Python, Arduino)
 
 ## Release a CI/CD
 
 - GitHub Actions workflow: `.github/workflows/build-release.yml`
-- Spustí sa automaticky pri push tagu `v*` (napr. `v1.0.0`)
+- Pri push tagu `v*` (napr. `v1.0.1`) zostaví exe a vytvorí Release
+- Pri pull requeste exe len zostaví a uloží ako artifact na vyskúšanie
 - Builduje `AlarmMonitor.exe` cez PyInstaller na `windows-latest`
-- Vytvorí GitHub Release s `AlarmMonitor.exe` a `config.json`
+- Release obsahuje `AlarmMonitor.exe` a `config.json`
 
 ### Postup vydania novej verzie
 ```bash
@@ -146,9 +148,10 @@ git push origin v1.x.x
 
 ## Stav projektu
 
-Projekt je funkčný (2026-03-29).
+Posledné vydanie: v1.0.1 (2026-12-29).
 
 Posledné zmeny:
+- odstránená C# aplikácia, ostáva len Python verzia
 - pridaný `alarm_text` do Python konfigurácie (Settings dialog + config.json)
 - preložené všetky komentáre v kóde do angličtiny (Python, Arduino)
 - opravená IP adresa vo firmware (10.10.10.10)
