@@ -308,11 +308,19 @@ class TrayApp:
     # ---------------------------------------------------------------- #
 
     def _test_alarm(self, *_) -> None:
-        """Simulate coil=1 through the full alarm pipeline (state machine + sound + UI)."""
+        """Simulate a short coil pulse through the full alarm pipeline (state machine + sound + UI)."""
         log.info("Test Alarm triggered from tray menu")
         # Must run on UI thread; on_polled_value is thread-safe but its callback
         # schedules via root.after – posting from main thread is fine.
-        self._root.after(0, lambda: self._alarm_sm.on_polled_value(True))
+        self._root.after(0, self._run_test_alarm)
+
+    def _run_test_alarm(self) -> None:
+        if self._alarm_sm.is_active:
+            return  # never start the clear delay of an alarm that is already on
+        self._alarm_sm.on_polled_value(True)
+        # Start the clear delay right away, so the test also ends without a device.
+        # A real coil=1 cancels the delay and keeps the alarm on.
+        self._alarm_sm.on_polled_value(False)
 
     # ---------------------------------------------------------------- #
     # Settings                                                           #

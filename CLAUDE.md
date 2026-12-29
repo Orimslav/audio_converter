@@ -151,6 +151,7 @@ git push origin v1.x.x
 Posledné vydanie: v1.0.1 (2026-12-29).
 
 Posledné zmeny:
+- Test Alarm sa po 3 sekundách ukončí aj bez pripojeného zariadenia a dá sa zopakovať (po v1.0.1)
 - odstránená C# aplikácia, ostáva len Python verzia
 - pridaný `alarm_text` do Python konfigurácie (Settings dialog + config.json)
 - preložené všetky komentáre v kóde do angličtiny (Python, Arduino)

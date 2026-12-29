@@ -86,7 +86,6 @@ alarm_monitor/
   ```
 - **Tkinter + Windows**: `root.withdraw()` prevents Toplevel windows from appearing.
   Workaround: call `root.deiconify()` before creating `AlarmForm`, then `root.withdraw()`.
-- **Test Alarm** in the tray menu goes through the state machine (`on_polled_value(True)`) –
-  mute works, window closes automatically after 3 seconds (when real coil = 0).
-  Without a connected device nothing reports coil = 0, so the test alarm stays active: mute it and close
-  the window. The next test works after a device connects or the application restarts.
+- **Test Alarm** in the tray menu goes through the state machine (`on_polled_value(True)`, then `False`) –
+  mute works, window closes automatically after 3 seconds, with or without a connected device.
+  A real alarm (coil = 1) during the test keeps the alarm on; the test never clears a running alarm.
